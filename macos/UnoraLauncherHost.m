@@ -230,8 +230,12 @@ int main(int argc, const char *argv[]) {
             return showFailure(@"The newest launcher version is incomplete. Reinstall the app to restore it.");
         }
         NSURL *dotnetRootURL = [resourcesURL URLByAppendingPathComponent:@"dotnet" isDirectory:YES];
+        NSString *runtimeVersion = [NSBundle.mainBundle objectForInfoDictionaryKey:@"UnoraRuntimeVersion"];
+        if (!isVersionName(runtimeVersion ?: @"")) {
+            return showFailure(@"The app bundle has an invalid runtime version. Please download it again.");
+        }
         NSURL *hostFxrURL = [dotnetRootURL URLByAppendingPathComponent:
-            @"host/fxr/10.0.10/libhostfxr.dylib"];
+            [NSString stringWithFormat:@"host/fxr/%@/libhostfxr.dylib", runtimeVersion]];
         NSURL *hostExecutableURL = NSBundle.mainBundle.executableURL;
 
         setenv("DOTNET_ROOT", dotnetRootURL.fileSystemRepresentation, 1);

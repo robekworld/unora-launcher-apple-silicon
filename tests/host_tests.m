@@ -83,6 +83,13 @@ int main(void) {
         const char *normal[] = {"UnoraLauncher", "--example"};
         check(firstUserArgument(3, restart, managed) == 2 && firstUserArgument(2, normal, managed) == 1,
               @"updater restarts do not pass a duplicate assembly argument");
+        completeVersion(seeds, @"4.0.24.0");
+        root = prepareWritableLauncher(resources, @"4.0.24.0", &error);
+        check(root != nil && [newestVersionDirectory(installed).lastPathComponent isEqual:@"4.0.24.0"] &&
+              isCompleteVersion([installed URLByAppendingPathComponent:@"4.0.11.0"]) &&
+              [[NSString stringWithContentsOfURL:[data URLByAppendingPathComponent:@"settings.json"]
+                encoding:NSUTF8StringEncoding error:NULL] isEqual:@"saved settings"],
+              @"the 4.0.24 seed upgrades an existing profile without replacing saved settings");
         [NSFileManager.defaultManager removeItemAtURL:temporary error:NULL];
     }
     return 0;

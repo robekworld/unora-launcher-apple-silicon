@@ -8,6 +8,7 @@ import plistlib
 import shutil
 import stat
 import subprocess
+import tarfile
 import tempfile
 import zipfile
 
@@ -15,17 +16,21 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = json.loads((ROOT / "upstream.json").read_text())
 
 
-def sha256(path):
+def file_hash(path, algorithm="sha256"):
     with open(path, "rb") as stream:
-        digest = hashlib.sha256()
+        digest = hashlib.new(algorithm)
         for block in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(block)
     return digest.hexdigest()
 
 
-def verify_input(path, expected):
-    if sha256(path) != expected:
-        raise ValueError(f"SHA-256 mismatch: {path}")
+def sha256(path):
+    return file_hash(path)
+
+
+def verify_input(path, expected, algorithm="sha256"):
+    if file_hash(path, algorithm) != expected:
+        raise ValueError(f"{algorithm.upper().replace('SHA', 'SHA-')} mismatch: {path}")
 
 
 def extract_zip(path, destination):
@@ -42,6 +47,27 @@ def extract_zip(path, destination):
                 target.chmod(0o755 if (entry.external_attr >> 16) & 0o111 else 0o644)
 
 
+def extract_runtime(path, destination):
+    # Official runtime archives contain only directories and regular files.
+    # Validate the whole archive before writing; never follow links or devices.
+    with tarfile.open(path, "r:gz") as archive:
+        entries = archive.getmembers()
+        for entry in entries:
+            name = PurePosixPath(entry.name)
+            if (name.is_absolute() or ".." in name.parts or "\\" in entry.name
+                    or not (entry.isdir() or entry.isfile())):
+                raise ValueError(f"Unsafe runtime archive entry: {entry.name}")
+        for entry in entries:
+            target = destination / entry.name
+            if entry.isdir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with archive.extractfile(entry) as source, target.open("wb") as output:
+                    shutil.copyfileobj(source, output)
+                target.chmod(0o755 if entry.mode & 0o111 else 0o644)
+
+
 def run(*args):
     subprocess.run([str(arg) for arg in args], check=True)
 
@@ -51,9 +77,10 @@ def is_macho(path):
         return stream.read(4) in (b"\xcf\xfa\xed\xfe", b"\xca\xfe\xba\xbe")
 
 
-def build(upstream, baseline, output):
+def build(upstream, baseline, runtime, output):
     verify_input(upstream, CONFIG["sha256"])
     verify_input(baseline, CONFIG["baseline_sha256"])
+    verify_input(runtime, CONFIG["runtime_sha512"], "sha512")
     if output.exists():
         raise ValueError(f"Output already exists; choose an empty destination: {output}")
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -81,9 +108,14 @@ def build(upstream, baseline, output):
         plist = plistlib.loads((contents / "Info.plist").read_bytes())
         if plist["UnoraSeedVersion"] != CONFIG["version"]:
             raise ValueError("Info.plist seed version does not match upstream.json")
+        if plist["UnoraRuntimeVersion"] != CONFIG["runtime_version"]:
+            raise ValueError("Info.plist runtime version does not match upstream.json")
         shutil.copy2(ROOT / "macos/AppIcon.icns", resources / "AppIcon.icns")
-        # Reuse the exact Microsoft ARM64 runtime already distributed in mac1.
-        shutil.copytree(old_resources / "dotnet", resources / "dotnet")
+        extract_runtime(runtime, resources / "dotnet")
+        hostfxr = resources / "dotnet/host/fxr" / CONFIG["runtime_version"] / "libhostfxr.dylib"
+        framework = resources / "dotnet/shared/Microsoft.NETCore.App" / CONFIG["runtime_version"]
+        if not hostfxr.is_file() or not (framework / "System.Private.CoreLib.dll").is_file():
+            raise ValueError("The runtime archive does not contain the pinned macOS runtime")
         launcher = resources / "Launcher"
         version = launcher / "versions" / CONFIG["version"]
         source = stage / "upstream/versions" / CONFIG["version"]
@@ -134,6 +166,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, required=True)
     parser.add_argument("--baseline", type=Path, required=True)
+    parser.add_argument("--runtime", type=Path, required=True,
+                        help="Pinned Microsoft macOS ARM64 runtime tar.gz")
     parser.add_argument("--output", type=Path, default=ROOT / "dist")
     args = parser.parse_args()
-    build(args.upstream.resolve(), args.baseline.resolve(), args.output.resolve())
+    build(args.upstream.resolve(), args.baseline.resolve(), args.runtime.resolve(), args.output.resolve())

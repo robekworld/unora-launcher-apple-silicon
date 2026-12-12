@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>4.0.11</string>
+	<string>4.0.24</string>
 	<key>CFBundleVersion</key>
-	<string>4.0.11.1</string>
+	<string>4.0.24.1</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.games</string>
 	<key>LSMinimumSystemVersion</key>
@@ -33,6 +33,8 @@
 	<key>NSHumanReadableCopyright</key>
 	<string>Launcher software and artwork © their respective owners.</string>
 	<key>UnoraSeedVersion</key>
-	<string>4.0.11.0</string>
+	<string>4.0.24.0</string>
+	<key>UnoraRuntimeVersion</key>
+	<string>10.0.15</string>
 </dict>
 </plist>

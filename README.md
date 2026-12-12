@@ -7,7 +7,7 @@ System requirements
 - macOS 14 Sonoma or newer for a Microsoft-supported .NET 10 configuration
 
 The native host still targets macOS 12, as before, but macOS 12/13 are unverified
-and outside Microsoft's current .NET support matrix. Tested on macOS 15.7.
+and outside Microsoft's current .NET support matrix. Tested on macOS 15.7.9.
 
 [Download the Apple Silicon build](https://github.com/robekworld/unora-launcher-apple-silicon/releases/latest)
 
@@ -22,10 +22,15 @@ ad-hoc signed rather than distributed through Apple notarization or whatever
 
 What's included
 ----------------
-- The supplied Chaos/Unora Launcher 4.0.11.0 client
+- Chaos/Unora Launcher 4.0.24.0, matching the current upstream portable release
 - native macOS app host and app icon
-- the official Microsoft .NET 10.0.10 Apple Silicon runtime
-- repaired Apple Silicon Avalonia/Skia native libraries
+- the official Microsoft .NET 10.0.15 Apple Silicon runtime
+- Apple Silicon Avalonia/Skia native libraries, thinned and ad-hoc signed
+
+This brings over the new home screen, searchable Updates feed, character cards,
+game-start diagnostics, Discord presence settings, and signed launcher updates.
+The supplied Linux AppImage seeds 4.0.23.0; the server's portable ZIP is already
+4.0.24.0 and includes the macOS libraries omitted from the AppImage.
 
 the app is self-contained; a separate .NET installation is not required.
 the writable launcher files and future launcher updates are kept in:
@@ -50,7 +55,7 @@ Build and test
 The repository now includes the original Objective-C Mac host, its icon,
 packaging code, and upgrade tests. The supplied upstream ZIP contains compiled
 .NET assemblies, not C# source; we preserve those assemblies without patching
-them. See [the comparison and compatibility notes](docs/upstream-4.0.11.md).
+them. See [the comparison and compatibility notes](docs/upstream-4.0.24.md).
 
 On an Apple Silicon Mac with Python 3 and Xcode Command Line Tools:
 
@@ -58,14 +63,17 @@ On an Apple Silicon Mac with Python 3 and Xcode Command Line Tools:
 sh scripts/test.sh
 python3 scripts/build.py \
   --upstream /path/to/Chaos.Launcher.zip \
-  --baseline /path/to/unora-launcher.apple.silicon.zip
+  --baseline /path/to/unora-launcher.apple.silicon.zip \
+  --runtime /path/to/dotnet-runtime-10.0.15-osx-arm64.tar.gz
 ```
 
 The baseline must be the ZIP from
 [v4.0.3-mac1](https://github.com/robekworld/unora-launcher-apple-silicon/releases/tag/v4.0.3-mac1).
-It supplies the exact bundled ARM64 runtime used by the original release.
-The upstream archive is also attached to the 4.0.11 Mac release for rebuilding.
-Both input hashes are pinned in `upstream.json`; the build refuses other inputs
+It verifies the preserved original app icon. The new runtime comes from the
+[official Microsoft ARM64 archive](https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.15/dotnet-runtime-10.0.15-osx-arm64.tar.gz),
+with Microsoft's published SHA-512 pinned in `upstream.json`.
+The upstream portable ZIP is attached to the 4.0.24 Mac release for rebuilding.
+All input hashes are pinned; the build refuses other inputs
 and never downloads or overwrites an existing output directory. It writes an
 ad-hoc-signed app, ZIP, file manifest, and SHA-256 checksum to `dist/`.
 

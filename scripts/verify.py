@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import plistlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -26,6 +27,10 @@ def verify(release, upstream):
             raise ValueError("Extracted app differs from the build manifest")
         run("codesign", "--verify", "--deep", "--strict", app)
         run("plutil", "-lint", app / "Contents/Info.plist")
+        plist = plistlib.loads((app / "Contents/Info.plist").read_bytes())
+        if (plist.get("UnoraSeedVersion") != CONFIG["version"]
+                or plist.get("UnoraRuntimeVersion") != CONFIG["runtime_version"]):
+            raise ValueError("Bundled launcher/runtime versions differ from upstream.json")
         macho_count = 0
         for path in app.rglob("*"):
             if path.is_file() and is_macho(path):

@@ -1,9 +1,19 @@
 {
-  "version": "4.0.11.0",
+  "version": "4.0.24.0",
   "archive": "Chaos.Launcher.zip",
-  "sha256": "58d070ca77a271de373b2c8c0879e9deddd7d7eb1d17d82110a1559db0a33077",
+  "sha256": "460d5a859ced2ffa5fcf57a59dc236fb2e99c59c2b349f1286213bb6540e4bce",
   "baseline_tag": "v4.0.3-mac1",
   "baseline_asset": "unora-launcher.apple.silicon.zip",
   "baseline_sha256": "c2ed782cfa2983c4798c67b10280ad3153a0e6bc274ff8491b3b0ffd73af8526",
-  "runtime_version": "10.0.10"
+  "runtime_version": "10.0.15",
+  "url": "http://unora.freeddns.org:5001/api/files/getlauncher",
+  "runtime_archive": "dotnet-runtime-10.0.15-osx-arm64.tar.gz",
+  "runtime_url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.15/dotnet-runtime-10.0.15-osx-arm64.tar.gz",
+  "runtime_sha512": "185c264d9e45f14da8c0b2b49a24d3a7aea471999a83aeed7a2bf164430292aabc15d9c22d2eb44b26576a4e331ca0f6b564805eb2f6588d5a290f026b86cce0",
+  "reference_appimage": {
+    "archive": "Unora.AppImage",
+    "sha256": "2d257bf10a16e6eb9fba9265a86e5ec676ae58f8cc059db3308d1c670931d04b",
+    "seed_version": "4.0.23.0",
+    "runtime_version": "10.0.15"
+  }
 }
