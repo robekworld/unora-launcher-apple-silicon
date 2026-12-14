@@ -20,6 +20,13 @@ Install
 the extra first-launch step is required because this locally built app is
 ad-hoc signed rather than distributed through Apple notarization or whatever
 
+if that doesn't work:
+
+1. try opening Unora Launcher once, then dismiss the warning.
+2. go to  → System Settings → Privacy & Security.
+3. scroll to Security and click Open Anyway beside the message about Unora Launcher.
+4. authenticate if prompted, then confirm Open.
+
 What's included
 ----------------
 - Chaos/Unora Launcher 4.0.24.0, matching the current upstream portable release
