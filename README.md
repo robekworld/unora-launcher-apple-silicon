@@ -25,7 +25,10 @@ if that doesn't work:
 1. try opening Unora Launcher once, then dismiss the warning.
 2. go to  → System Settings → Privacy & Security.
 3. scroll to Security and click Open Anyway beside the message about Unora Launcher.
-4. authenticate if prompted, then confirm Open.
+4. authenticate if prompted, then confirm Open. (see below)
+
+   <img width="458" height="182" alt="example2nd" src="https://github.com/user-attachments/assets/72053a39-2bc5-46fb-8f95-6761590becd5" />
+
 
 What's included
 ----------------
